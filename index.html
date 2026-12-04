@@ -3,9 +3,9 @@
 <title>Đệm khí VR – Đo hệ số ma sát</title>
 <style>html,body{margin:0;height:100%;background:#0f0f1a;overflow:hidden}canvas{display:block}
 #h{position:fixed;left:8px;top:8px;color:#9bd;font:12px sans-serif;max-width:60vw;padding-top:env(safe-area-inset-top,0px)}</style>
+<script>addEventListener('error',e=>{const t=e.target,h=document.getElementById('h');if(!h)return;h.style.cssText+=';color:#f88;font-size:16px';h.textContent=t&&t.src?'Không tải được thư viện: '+t.src:'Lỗi: '+e.message+' (dòng '+e.lineno+')'},true)</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/webxr/VRButton.js"></script>
 </head><body>
 <div id="h">Meta Quest 3: bấm ENTER VR, dùng tia từ tay cầm + cò (trigger) để bấm bảng điều khiển và hộp máy bơm. Trên máy tính: bấm chuột, kéo để xoay.</div>
 <script>
@@ -14,7 +14,10 @@ const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z);
 const MU=[.118,.124,.121],EPS=[.002,-.0015,.001],G=980.665,GN=980,FW=3,GX1=30,G2T=90,LAND=20,MW=20,MX=200,PX=154,WX=157,WY0=24.5,TY=31,HS=1/480;
 // ---- Renderer, camera ----
 const R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.setSize(innerWidth,innerHeight);R.xr.enabled=true;
-document.body.appendChild(R.domElement);document.body.appendChild(T.VRButton.createButton(R));
+document.body.appendChild(R.domElement);const vb=document.createElement('button');vb.style.cssText='position:fixed;bottom:16px;left:50%;transform:translateX(-50%);padding:12px 22px;border:2px solid #4ecca3;border-radius:8px;background:#0f3460;color:#fff;font:bold 16px Arial;z-index:9;cursor:pointer';
+document.body.appendChild(vb);vb.textContent='Đang kiểm tra VR...';let ses=null;
+if(navigator.xr)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{vb.textContent=ok?'ENTER VR':'Thiết bị này không hỗ trợ VR (vẫn dùng được bằng chuột)'}).catch(()=>{vb.textContent='Không kiểm tra được VR'});else vb.textContent='Trình duyệt không có WebXR (dùng chuột)';
+vb.onclick=async()=>{if(ses){ses.end();return}try{ses=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});ses.addEventListener('end',()=>{ses=null;vb.textContent='ENTER VR'});await R.xr.setSession(ses);vb.textContent='THOÁT VR'}catch(e){vb.textContent='Lỗi VR: '+e.message}};
 const sc=new T.Scene();sc.background=new T.Color(0x151f2b);
 const cam=new T.PerspectiveCamera(60,innerWidth/innerHeight,.05,50);cam.position.set(0,1.5,.7);
 const oc=new T.OrbitControls(cam,R.domElement);oc.target.set(0,1.2,-1.3);oc.update();

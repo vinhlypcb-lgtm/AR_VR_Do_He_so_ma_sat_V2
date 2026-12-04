@@ -112,7 +112,7 @@ function draw(){BT=[];g.fillStyle='#16213e';g.fillRect(0,0,1024,768);
  for(let i=0;i<3;i++){const r=S.rd[i],c=[i+1,r&&r.s.toFixed(1),r&&r.v1.toFixed(1),r&&r.a.toFixed(1),r&&r.mu.toFixed(3)];
   if(i===S.si&&S.ph==='m'){g.fillStyle='#1d2f57';g.fillRect(16,552+i*28,490,26)}c.forEach((v,j)=>tx(v||'—',16+49+j*98,571+i*28,'#fff',15,'center'))}
  tx('Bơm: '+(!S.pump?'tắt':pOK()?'gió đã ổn định ✔':'đang chờ ổn định...'),16,660,pOK()?'#2ecc71':'#aaa',16);
- wr(S.msg,16,690,990,/^✔|Đã/.test(S.msg)?'#2ecc71':'#ffb142');
+ wr(S.msg,16,690,490,/^✔|Đã/.test(S.msg)?'#2ecc71':'#ffb142');
  // cột phải
  tx(S.ph==='m'?'Nhập kết quả lần '+(S.si+1)+'/3  (v₂ = 0)':'Xử lý số liệu',520,80,'#e94560',20);
  if(S.ph==='m'){F('s','s (cm)',96);F('v1','v₁ (cm/s)',146);F('a','a (cm/s²)',196);F('mu','μ',246);
